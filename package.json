@@ -1,0 +1,14 @@
+{
+  "name": "assistente-locale",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Assistente AI che gira interamente nel browser e sceglie da solo tra un modello leggero e uno potente.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
