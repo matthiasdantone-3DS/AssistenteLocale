@@ -1,1 +1,459 @@
-PLACEHOLDER
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Assistente Locale — AI nella tua tasca</title>
+  <meta name="description" content="Assistente AI italiano che gira tutto nel browser: sceglie da solo tra un modello leggero e uno potente. Nessun account, nessuna chiave, nessun server.">
+  <meta name="theme-color" content="#f3eee3">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#chat" aria-label="Assistente Locale, vai alla chat">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <rect width="48" height="48" rx="14" fill="#16231c"/>
+            <rect x="8" y="11" width="19" height="14" rx="5.5" fill="#c7f05c"/>
+            <path d="M12 24h5v4.5z" fill="#c7f05c"/>
+            <rect x="21" y="20" width="20" height="15" rx="5.5" fill="#fffdf7"/>
+            <path d="M36 34h-5v4.5z" fill="#fffdf7"/>
+            <circle cx="26.5" cy="27.5" r="1.5" fill="#6750e8"/>
+            <circle cx="31" cy="27.5" r="1.5" fill="#6750e8"/>
+            <circle cx="35.5" cy="27.5" r="1.5" fill="#6750e8"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Assistente Locale</span>
+          <span class="brand-sub">intelligente, ma in tasca</span>
+        </span>
+      </a>
+
+      <nav class="tabs" aria-label="Sezioni dell'app">
+        <a class="tab is-active" href="#chat" data-view-link="chat" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.2c-.7.5-1.8.1-1.8-.8V6.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          Chat
+        </a>
+        <a class="tab" href="#come-funziona" data-view-link="how">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg>
+          Come funziona
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="device-pill is-pending" id="devicePill" title="Controllo del dispositivo in corso">
+          <span class="device-dot" aria-hidden="true"></span>
+          <span id="deviceText">Controllo…</span>
+        </span>
+        <button type="button" class="new-chat-btn" id="newChatBtn" hidden aria-label="Inizia una nuova chat" title="Nuova chat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="new-chat-label">Nuova chat</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ============================== CHAT ============================== -->
+    <section class="view chat-view" id="view-chat" aria-label="Chat con l'assistente">
+      <div class="chat-shell">
+        <div class="messages-scroll" id="messagesScroll">
+          <div class="empty-state" id="emptyState">
+            <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Nessun account · Nessuna chiave · Nessun server</p>
+            <h1>Chiedi. <em>Scelgo io</em><br>quanto cervello serve.</h1>
+            <p class="lede">Un assistente che vive nel tuo browser. Per una curiosità veloce accende il modello <strong>Leggero</strong>; per un problema difficile passa al <strong>Potente</strong>. E ti dice sempre perché.</p>
+
+            <div class="duo" aria-label="I due modelli">
+              <article class="duo-card duo-card--small">
+                <div class="duo-top">
+                  <span class="duo-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M19.5 4.5c-6.5.3-11.2 3-13.1 3.7-1.3.5-2.4 2-2.4 4 0 1.5.7 2.8 1.7 3.5-.2 1.2-.7 2.2-1.4 3 1.9.2 3.5-.2 4.7-1.1 1 .3 2 .4 2.8.2 2.9-.6 5-3.3 5.5-7.1.3-2.2.9-4.1 2.2-6.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 15.8c2.7-2.6 5.7-4.4 9.5-5.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  </span>
+                  <span class="mini-pill mini-pill--small">Leggero</span>
+                </div>
+                <h2>Qwen2.5 <span>0,5B</span></h2>
+                <p>Saluti, definizioni, piccole traduzioni. Svelto anche su telefoni senza WebGPU.</p>
+                <span class="duo-size">≈ 0,5 GB al primo uso</span>
+              </article>
+
+              <div class="duo-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>se serve</span>
+              </div>
+
+              <article class="duo-card duo-card--large">
+                <div class="duo-top">
+                  <span class="duo-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M13.2 3 5.8 13.1h5l-1 7.9 8.4-11.2h-5.4L13.2 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="mini-pill mini-pill--large">Potente</span>
+                </div>
+                <h2>Qwen2.5 <span>1,5B</span></h2>
+                <p>Problemi in più passaggi, matematica, codice, testi lunghi. Più lento, più preciso.</p>
+                <span class="duo-size">≈ 1,2 GB al primo uso · WebGPU</span>
+              </article>
+            </div>
+
+            <div class="suggest-block">
+              <div class="suggest-head">
+                <h2>Prova una di queste</h2>
+                <span>Guarda quale modello sceglie</span>
+              </div>
+              <div class="suggestions" id="suggestions">
+                <button type="button" class="suggestion" data-prompt="Ciao! Presentati in due righe.">
+                  <span class="suggestion-text">Ciao! Presentati in due righe.</span>
+                  <span class="suggestion-pill mini-pill"></span>
+                </button>
+                <button type="button" class="suggestion" data-prompt="Spiegami la fotosintesi in modo approfondito, con tutti i passaggi.">
+                  <span class="suggestion-text">Spiegami la fotosintesi in modo approfondito, con tutti i passaggi.</span>
+                  <span class="suggestion-pill mini-pill"></span>
+                </button>
+                <button type="button" class="suggestion" data-prompt="Scrivi una funzione Python che verifica se una parola è palindroma.">
+                  <span class="suggestion-text">Scrivi una funzione Python che verifica se una parola è palindroma.</span>
+                  <span class="suggestion-pill mini-pill"></span>
+                </button>
+                <button type="button" class="suggestion" data-prompt="Confronta mitosi e meiosi.">
+                  <span class="suggestion-text">Confronta mitosi e meiosi.</span>
+                  <span class="suggestion-pill mini-pill"></span>
+                </button>
+              </div>
+            </div>
+
+            <p class="first-run">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg>
+              Il primo messaggio scarica il modello scelto. I file restano nella cache del browser: nessun testo della chat viene inviato online.
+            </p>
+          </div>
+
+          <div class="message-list" id="messageList" role="log" aria-live="off" aria-label="Conversazione"></div>
+        </div>
+
+        <div class="composer-zone">
+          <div class="composer-inner">
+            <div class="predict-bar" id="predictBar" aria-live="polite"></div>
+
+            <form class="composer" id="composerForm" autocomplete="off" novalidate>
+              <label class="sr-only" for="promptInput">La tua domanda</label>
+              <textarea id="promptInput" name="prompt" rows="1" maxlength="4000" placeholder="Scrivi qui la tua domanda…" enterkeyhint="send"></textarea>
+              <button class="send-btn" id="sendBtn" type="submit" aria-label="Invia la domanda" title="Invia (Invio)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button class="stop-btn" id="stopBtn" type="button" aria-label="Ferma la risposta" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>
+                <span>Ferma</span>
+              </button>
+            </form>
+
+            <div class="composer-footer">
+              <div class="mode-switch" role="group" aria-label="Scelta del modello">
+                <button type="button" class="mode-btn is-active" data-mode="auto" aria-pressed="true"><span class="mode-dot mode-dot--auto" aria-hidden="true"></span>Auto<span class="mode-hint">sceglie lui</span></button>
+                <button type="button" class="mode-btn" data-mode="small" aria-pressed="false"><span class="mode-dot mode-dot--small" aria-hidden="true"></span>Leggero</button>
+                <button type="button" class="mode-btn" data-mode="large" aria-pressed="false"><span class="mode-dot mode-dot--large" aria-hidden="true"></span>Potente</button>
+              </div>
+              <span class="privacy-note">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                Resta sul tuo dispositivo
+              </span>
+            </div>
+
+            <p class="cpu-warning" id="cpuWarning" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3.5 19h17L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor"/></svg>
+              <span><strong>Potente senza WebGPU:</strong> scarica circa 1,6 GB e può essere molto lento. Se il telefono chiude la scheda, torna al Leggero.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== COME FUNZIONA ============================== -->
+    <section class="view how-view" id="view-how" aria-labelledby="how-title" hidden>
+      <div class="how-inner">
+        <div class="how-hero">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Trasparenza, non magia</p>
+          <h1 id="how-title">Perché quel modello?<br><em>Te lo dico prima.</em></h1>
+          <p class="how-lede">La scelta non è una scatola nera. È una regola in italiano, con pochi segnali e una soglia: puoi leggerla, provarla qui sotto e verificarla in ogni risposta.</p>
+        </div>
+
+        <section class="how-section" aria-labelledby="steps-title">
+          <div class="section-heading">
+            <span class="section-num" aria-hidden="true">01</span>
+            <h2 id="steps-title">Tre passi, zero magia</h2>
+          </div>
+          <div class="steps">
+            <article class="step-card">
+              <span class="step-kicker">Passo 1</span>
+              <h3>Leggo la richiesta</h3>
+              <p>Guardo quanto è lunga, se ci sono più domande o vincoli, quali verbi usi e se parli di matematica, codice o argomenti avanzati.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-kicker">Passo 2</span>
+              <h3>Do un punteggio</h3>
+              <p>Ogni segnale aggiunge punti. Se chiedi una risposta breve ne tolgo uno. Il totale non supera 10: è il tuo indice di difficoltà.</p>
+            </article>
+            <article class="step-card step-card--accent">
+              <span class="step-kicker">Passo 3</span>
+              <h3>Scelgo il modello</h3>
+              <p><strong>0–3 punti:</strong> risponde il Leggero. <strong>Da 4 in su:</strong> risponde il Potente. Se hai forzato un modello a mano, comando tu.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="how-section tester-section" aria-labelledby="tester-title">
+          <div class="section-heading">
+            <span class="section-num" aria-hidden="true">02</span>
+            <h2 id="tester-title">Provalo con le tue parole</h2>
+          </div>
+          <div class="tester-grid">
+            <div class="tester-input-card">
+              <label for="testerInput">Scrivi una richiesta</label>
+              <textarea id="testerInput" rows="4" maxlength="2000" placeholder="Es. Spiegami la fotosintesi in modo approfondito…">Spiegami la fotosintesi in modo approfondito, con tutti i passaggi.</textarea>
+              <div class="tester-examples" id="testerExamples" aria-label="Esempi da provare">
+                <span>Prova:</span>
+                <button type="button" data-tester-prompt="Ciao! Come stai?">Saluto</button>
+                <button type="button" data-tester-prompt="Perché il cielo è blu?">Domanda semplice</button>
+                <button type="button" data-tester-prompt="Risolvi x^2 - 5x + 6 = 0.">Equazione</button>
+                <button type="button" data-tester-prompt="Scrivi una funzione Python che ordina una lista.">Codice</button>
+                <button type="button" data-tester-prompt="Spiegami in poche parole la fotosintesi.">Risposta breve</button>
+              </div>
+            </div>
+            <div class="tester-result" id="testerResult" aria-live="polite"></div>
+          </div>
+          <p class="device-note" id="howDeviceNote">Controllo del dispositivo in corso…</p>
+        </section>
+
+        <section class="how-section" aria-labelledby="signals-title">
+          <div class="section-heading">
+            <span class="section-num" aria-hidden="true">03</span>
+            <h2 id="signals-title">I segnali, uno per uno</h2>
+          </div>
+          <p class="section-intro">Ogni riga aggiunge punti al punteggio. Il massimo è 10 e la soglia per il modello Potente è 4: basta un solo segnale forte per accenderlo.</p>
+          <div class="signal-table" role="table" aria-label="Segnali e punteggi">
+            <div class="signal-row signal-row--head" role="row">
+              <span role="columnheader">Segnale</span>
+              <span role="columnheader">Quando scatta</span>
+              <span role="columnheader">Punti</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Testo lungo</span>
+              <span class="signal-when" role="cell">22 parole o più · 45 o più · 90 o più</span>
+              <span class="signal-points" role="cell">+1 / +2 / +3</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Più domande</span>
+              <span class="signal-when" role="cell">Due o più punti interrogativi nella stessa richiesta</span>
+              <span class="signal-points" role="cell">+2</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Elenco di punti</span>
+              <span class="signal-when" role="cell">Almeno tre voci con trattino o numero</span>
+              <span class="signal-points" role="cell">+2</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Passaggi o vincoli</span>
+              <span class="signal-when" role="cell">“e poi”, “inoltre”, “tenendo conto”, “senza usare”…</span>
+              <span class="signal-points" role="cell">+1</span>
+            </div>
+            <div class="signal-row signal-row--strong" role="row">
+              <span class="signal-name" role="cell">Ragionamento complesso</span>
+              <span class="signal-when" role="cell">Analizza, confronta, dimostra, argomenta, teorema, derivata, equazione…</span>
+              <span class="signal-points" role="cell">+4</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Spiegazione o procedimento</span>
+              <span class="signal-when" role="cell">Spiega, perché, riassumi, risolvi, calcola, correggi, verifica…</span>
+              <span class="signal-points" role="cell">+2</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Risposta approfondita</span>
+              <span class="signal-when" role="cell">Approfondito, dettagliato, passo a passo, tutti i passaggi, motiva…</span>
+              <span class="signal-points" role="cell">+3</span>
+            </div>
+            <div class="signal-row signal-row--strong" role="row">
+              <span class="signal-name" role="cell">Matematica</span>
+              <span class="signal-when" role="cell">Simboli, potenze, equazioni, aree, percentuali, probabilità, geometria…</span>
+              <span class="signal-points" role="cell">+4</span>
+            </div>
+            <div class="signal-row signal-row--strong" role="row">
+              <span class="signal-name" role="cell">Codice</span>
+              <span class="signal-when" role="cell">Scrivere o correggere codice, funzione, programma, debug, errore…</span>
+              <span class="signal-points" role="cell">+4</span>
+            </div>
+            <div class="signal-row signal-row--strong" role="row">
+              <span class="signal-name" role="cell">Argomento avanzato</span>
+              <span class="signal-when" role="cell">Relatività, meccanica quantistica, termodinamica, chimica organica…</span>
+              <span class="signal-points" role="cell">+4</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Testo lungo richiesto</span>
+              <span class="signal-when" role="cell">“500 parole”, “tema lungo”, “articolo articolato”…</span>
+              <span class="signal-points" role="cell">+2</span>
+            </div>
+            <div class="signal-row" role="row">
+              <span class="signal-name" role="cell">Seguito del Potente</span>
+              <span class="signal-when" role="cell">“Continua”, “approfondisci”, “spiegami meglio” dopo una risposta del Potente</span>
+              <span class="signal-points" role="cell">+4</span>
+            </div>
+            <div class="signal-row signal-row--minus" role="row">
+              <span class="signal-name" role="cell">Risposta breve</span>
+              <span class="signal-when" role="cell">“In poche parole”, “brevemente”, “solo la risposta”…</span>
+              <span class="signal-points" role="cell">−1</span>
+            </div>
+          </div>
+          <p class="table-note">Il segnale “spiegazione o procedimento” non si somma a “ragionamento complesso” o “codice”. Elenco e passaggi insieme non superano 3 punti. Il punteggio finale viene sempre limitato tra 0 e 10.</p>
+        </section>
+
+        <section class="how-section" aria-labelledby="models-title">
+          <div class="section-heading">
+            <span class="section-num" aria-hidden="true">04</span>
+            <h2 id="models-title">Due modelli, due mestieri</h2>
+          </div>
+          <div class="model-compare">
+            <article class="compare-card compare-card--small">
+              <div class="compare-head">
+                <span class="model-pill model-pill--small"><span class="pill-dot" aria-hidden="true"></span>Leggero</span>
+                <span class="compare-tag">Per le cose facili</span>
+              </div>
+              <h3>Qwen2.5 <span>0,5B Instruct</span></h3>
+              <p>Il modello piccolo: 0,5 miliardi di parametri. Risponde in fretta e consuma poca memoria.</p>
+              <dl class="spec-list">
+                <div><dt>Download</dt><dd>≈ 0,5 GB con WebGPU<br>≈ 0,5 GB con CPU</dd></div>
+                <div><dt>Risposta massima</dt><dd>384 token (256 su CPU)</dd></div>
+                <div><dt>Ideale per</dt><dd>Saluti, definizioni, traduzioni brevi, bozze veloci.</dd></div>
+                <div><dt>Licenza</dt><dd>Apache 2.0</dd></div>
+              </dl>
+            </article>
+            <article class="compare-card compare-card--large">
+              <div class="compare-head">
+                <span class="model-pill model-pill--large"><span class="pill-dot" aria-hidden="true"></span>Potente</span>
+                <span class="compare-tag">Per le cose difficili</span>
+              </div>
+              <h3>Qwen2.5 <span>1,5B Instruct</span></h3>
+              <p>Il modello grande: 1,5 miliardi di parametri. Ragiona meglio, ma richiede più memoria e tempo.</p>
+              <dl class="spec-list">
+                <div><dt>Download</dt><dd>≈ 1,2 GB con WebGPU (q4f16)<br>≈ 1,6 GB con CPU (uint8)</dd></div>
+                <div><dt>Risposta massima</dt><dd>768 token (384 su CPU)</dd></div>
+                <div><dt>Ideale per</dt><dd>Problemi in più passaggi, matematica, codice, testi lunghi.</dd></div>
+                <div><dt>Licenza</dt><dd>Apache 2.0</dd></div>
+              </dl>
+            </article>
+          </div>
+          <p class="fine-print">Un token è un pezzetto di parola. Le dimensioni sono approssimative e comprendono pesi, tokenizer e configurazione; il download effettivo dipende dal formato scelto per il tuo browser. I pesi pubblici sono ospitati da Hugging Face: <a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener noreferrer">Qwen2.5-0.5B-Instruct ↗</a> e <a href="https://huggingface.co/onnx-community/Qwen2.5-1.5B-Instruct" target="_blank" rel="noopener noreferrer">Qwen2.5-1.5B-Instruct ↗</a>. Il codice dell'app è su <a href="https://github.com/MatthiasDantone-3DS/AssistenteLocale" target="_blank" rel="noopener noreferrer">GitHub ↗</a>.</p>
+        </section>
+
+        <section class="how-section" aria-labelledby="fallback-title">
+          <div class="section-heading">
+            <span class="section-num" aria-hidden="true">05</span>
+            <h2 id="fallback-title">Quando il Potente resta a riposo</h2>
+          </div>
+          <div class="notes-grid">
+            <article class="note-card">
+              <span class="note-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="7" y="3.5" width="10" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.5 17.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <h3>Telefono senza WebGPU</h3>
+              <p>La WebGPU è l’acceleratore grafico che il browser mette a disposizione. Se manca, in modalità automatica uso sempre il Leggero, anche per le domande difficili: il Potente su CPU richiederebbe circa 1,6 GB e potrebbe bloccare la scheda.</p>
+            </article>
+            <article class="note-card">
+              <span class="note-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M13.2 3 5.8 13.1h5l-1 7.9 8.4-11.2h-5.4L13.2 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              <h3>Puoi forzarlo comunque</h3>
+              <p>Con “Potente” selezionato il comando è tuo. L’app mostra un avviso perché senza WebGPU il download è più grande e la risposta può essere molto lenta. Se la memoria non basta, ricevi un errore chiaro e puoi tornare al Leggero.</p>
+            </article>
+            <article class="note-card">
+              <span class="note-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5h8M8 14h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <h3>Se WebGPU non parte</h3>
+              <p>Se un modello non si carica con WebGPU, il motore prova da solo la CPU con una quantizzazione diversa. Nell’intestazione della risposta vedi “via CPU (WASM)” e nella chat compare il motivo. Niente schermate bianche.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="how-section" aria-labelledby="privacy-title">
+          <div class="section-heading">
+            <span class="section-num" aria-hidden="true">06</span>
+            <h2 id="privacy-title">Privacy e sicurezza</h2>
+          </div>
+          <div class="privacy-grid">
+            <article class="privacy-card">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4.5 8.5A2.5 2.5 0 0 1 7 6h10a2.5 2.5 0 0 1 2.5 2.5v3A2.5 2.5 0 0 1 17 14h-6.5l-4 3.2c-.7.5-1.5.1-1.5-.7V8.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m17.5 14 2.5 3.2V9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="m3.5 3.5 17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              <h3>Niente server</h3>
+              <p>L’app è un sito statico: non esiste un backend che riceve le domande. L’unico “server” è GitHub Pages, che consegna i file dell’app.</p>
+            </article>
+            <article class="privacy-card">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="8.5" cy="14.5" r="3.7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m11.2 11.8 7-7m-2.6 0h2.6v2.6m-5 2 2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <h3>Nessuna chiave</h3>
+              <p>Nel codice non ci sono API key o segreti. I modelli sono pubblici e non chiedono credenziali: sarebbe inutile, e pericoloso, metterne una in una pagina pubblica.</p>
+            </article>
+            <article class="privacy-card">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 6.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5M5 11.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              </span>
+              <h3>Dati sul dispositivo</h3>
+              <p>La conversazione resta in localStorage, al massimo gli ultimi 40 messaggi. I pesi del modello restano nella Cache del browser. “Nuova chat” cancella la conversazione.</p>
+            </article>
+            <article class="privacy-card">
+              <span class="privacy-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>
+              </span>
+              <h3>Niente password</h3>
+              <p>Non ci sono account né password da salvare. Se in futuro aggiungessi un blocco locale, memorizzerei solo un hash Argon2id con sale, mai la password in chiaro.</p>
+            </article>
+          </div>
+          <p class="network-note"><strong>Le uniche richieste di rete</strong> sono i file pubblici dell’app (GitHub Pages), la libreria Transformers.js (jsDelivr) e i pesi dei modelli (Hugging Face). Il testo della chat non viene mai spedito. Le risposte del modello vengono ripulite da ogni tag HTML prima di essere mostrate.</p>
+        </section>
+
+        <section class="how-section" aria-labelledby="limits-title">
+          <div class="section-heading">
+            <span class="section-num" aria-hidden="true">07</span>
+            <h2 id="limits-title">Limiti da conoscere</h2>
+          </div>
+          <ul class="limits-list">
+            <li><strong>Sono modelli piccoli.</strong> Possono sbagliare, soprattutto con calcoli lunghi, date e citazioni. Controlla sempre i fatti importanti.</li>
+            <li><strong>Non naviga in Internet.</strong> Non conosce notizie o eventi successivi al suo addestramento e non può aprire link.</li>
+            <li><strong>Il primo download è pesante.</strong> Serve una connessione. Dopo, il browser riusa i file dalla cache; se la cache viene svuotata, li riscarica.</li>
+            <li><strong>La memoria conta.</strong> Il modello Potente lavora bene con WebGPU e memoria libera. Su telefoni senza WebGPU in automatico resta il Leggero.</li>
+            <li><strong>La memoria della chat è breve.</strong> Al modello arrivano il messaggio attuale e fino a 10 messaggi recenti, entro un limite di caratteri; la conversazione salvata sul dispositivo può arrivare a 40 messaggi.</li>
+          </ul>
+        </section>
+
+        <footer class="how-footer">
+          <p>Progetto di <strong>Matthias Dantone</strong> · Istituto Tecnico Buonarroti, Trento</p>
+          <div class="how-footer-links">
+            <a href="https://github.com/MatthiasDantone-3DS/AssistenteLocale" target="_blank" rel="noopener noreferrer">Codice su GitHub ↗</a>
+            <a href="#chat">Torna alla chat</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5.2c0-.7.5-1.2 1.2-1.2h3.6c.7 0 1.2.5 1.2 1.2V7m2.5 0-.7 11.1c-.1 1-.9 1.9-2 1.9H9.2c-1.1 0-1.9-.9-2-1.9L6.5 7M10 11v5m4-5v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 id="confirmTitle">Iniziare una nuova chat?</h2>
+    <p>La conversazione salvata su questo dispositivo verrà cancellata. I modelli già scaricati restano nella cache del browser.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn--ghost" id="cancelClearBtn">Annulla</button>
+      <button type="button" class="btn btn--danger" id="confirmClearBtn">Cancella e ricomincia</button>
+    </div>
+  </dialog>
+
+  <div id="srAnnounce" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
